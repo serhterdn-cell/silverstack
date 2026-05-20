@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>SilverStack Pro</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#080c12"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="SilverStack"/>
+<link rel="apple-touch-icon" href="icon.svg"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --bg:       #080c12;
+  --bg2:      #0f1520;
+  --bg3:      #161e2e;
+  --border:   rgba(180,200,220,.08);
+  --border2:  rgba(180,200,220,.15);
+  --text:     #dde5f0;
+  --muted:    #6b7fa0;
+  --silver:   #c8d6e8;
+  --green:    #12c788;
+  --red:      #e8404a;
+  --amber:    #f5a623;
+  --radius:   18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;-webkit-font-smoothing:antialiased;}
+body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom);}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 40% at 15% 0%,rgba(180,200,220,.06),transparent 60%);pointer-events:none;z-index:0;}
+
+/* LAYOUT */
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px;}
+.sect{margin-bottom:20px;}
+
+/* HEADER */
+.header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px;}
+.logo{font-family:'DM Serif Display',serif;font-size:28px;letter-spacing:-.5px;background:linear-gradient(130deg,#d0dcea,#8da4c0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo span{font-style:italic;}
+.badge{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:100px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background .3s;}
+.dot.live{background:var(--green);box-shadow:0 0 6px var(--green);}
+.dot.err{background:var(--red);}
+.dot.spin{background:var(--amber);animation:dotpulse 1s ease infinite;}
+@keyframes dotpulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* TRADINGVIEW TICKER */
+.tv-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:var(--bg2);margin-bottom:20px;}
+
+/* PRICE GRID */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;}
+.pc{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;transition:border-color .25s;}
+.pc.highlight{border-color:var(--amber);background:rgba(245,166,35,.06);}
+.pc-lbl{font-size:10px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px;}
+.pc-val{font-size:20px;font-weight:500;letter-spacing:-.5px;color:var(--silver);}
+.pc-sub{font-size:10px;color:var(--muted);margin-top:3px;}
+
+/* HERO CARD */
+.hero{background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:28px;margin-bottom:20px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(180,200,220,.05),transparent 70%);}
+.hero-grams{font-family:'DM Serif Display',serif;font-size:52px;letter-spacing:-2px;line-height:1;margin:6px 0 4px;}
+.hero-sub{font-size:12px;color:var(--muted);margin-bottom:20px;}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hstat{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.hstat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.hstat-val{font-size:18px;font-weight:500;letter-spacing:-.3px;}
+
+/* GOAL */
+.goal{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:20px 22px;}
+.goal-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.goal-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.goal-val{font-size:13px;color:var(--text);}
+.prog-track{height:8px;background:rgba(255,255,255,.05);border-radius:6px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#6b8aad,#c8d6e8);border-radius:6px;transition:width .6s ease;}
+.goal-meta{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted);}
+
+/* STAT GRID */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+.scard{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:18px 16px;}
+.scard-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.scard-val{font-size:22px;font-weight:500;letter-spacing:-.4px;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px;}
+.tab{background:none;border:none;color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:10px 16px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;}
+.tab.on{color:var(--text);border-bottom-color:var(--silver);}
+
+/* ALARM BANNER */
+.alarm-bar{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.3);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--amber);display:flex;align-items:center;gap:10px;margin-bottom:14px;animation:alampulse 2s ease infinite;}
+@keyframes alampulse{0%,100%{opacity:1;}50%{opacity:.7;}}
+
+/* PURCHASE FORM */
+.form-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:22px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.fg{display:flex;flex-direction:column;gap:6px;}
+.flbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+input,textarea{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;width:100%;transition:border-color .2s;}
+input:focus,textarea:focus{border-color:var(--border2);}
+input[type=date]{color-scheme:dark;}
+.preview{font-size:12px;color:var(--muted);min-height:18px;margin-bottom:10px;}
+.btn-primary{width:100%;padding:14px;background:var(--silver);color:#080c12;border:none;border-radius:12px;font-family:'DM Mono',monospace;font-size:13px;font-weight:500;letter-spacing:.04em;cursor:pointer;transition:opacity .2s;}
+.btn-primary:hover{opacity:.88;}
+.btn-sm{padding:4px 10px;font-size:11px;background:transparent;border:1px solid rgba(232,64,74,.3);color:var(--red);border-radius:8px;cursor:pointer;font-family:'DM Mono',monospace;transition:all .2s;}
+.btn-sm:hover{background:rgba(232,64,74,.08);}
+.btn-out{padding:7px 14px;font-size:11px;background:transparent;border:1px solid var(--border2);color:var(--text);border-radius:8px;cursor:pointer;font-family:'DM Mono',monospace;transition:all .2s;}
+.btn-out:hover{background:rgba(255,255,255,.04);}
+
+/* TABLE */
+.tcard{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:20px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;color:var(--muted);font-weight:400;letter-spacing:.06em;text-transform:uppercase;font-size:10px;padding:0 8px 10px;border-bottom:1px solid var(--border);}
+th:not(:first-child){text-align:right;}
+td{padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.03);}
+td:not(:first-child){text-align:right;}
+.td-muted{color:var(--muted);}
+
+/* ALARM SETTINGS */
+.alarm-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:14px;}
+.alarm-title{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;font-weight:400;}
+.alarm-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;}
+.tog-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--silver);}
+.alarm-status{font-size:12px;margin-top:10px;}
+.status-ok{color:var(--muted);}
+.status-warn{color:var(--amber);}
+
+/* SECTION TABS */
+.tsec{display:none;}.tsec.on{display:block;}
+
+/* COLORS */
+.green{color:var(--green);}.red{color:var(--red);}
+
+/* IMPORT */
+.import-area{background:rgba(255,255,255,.02);border:1px dashed var(--border2);border-radius:12px;padding:16px;text-align:center;font-size:12px;color:var(--muted);cursor:pointer;transition:border-color .2s;}
+.import-area:hover{border-color:rgba(180,200,220,.3);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header sect">
+    <div>
+      <div class="logo">Silver<span>Stack</span></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px;">Premium Gümüş Portföy Takibi</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+      <div class="badge" id="statusBadge">
+        <div class="dot spin" id="statusDot"></div>
+        <span id="statusText">Yükleniyor...</span>
+      </div>
+      <button class="btn-out" onclick="doFetch()" style="font-size:11px;padding:5px 12px;">↻ Güncelle</button>
+    </div>
+  </div>
+
+  <!-- TRADINGVIEW TICKER -->
+  <div class="tv-wrap sect">
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-tickers.js" async>
+      {"symbols":[{"proName":"FX_IDC:XAGTRYG","title":"Gümüş gr/₺"},{"proName":"OANDA:XAGUSD","title":"Gümüş USD/oz"},{"proName":"FX_IDC:USDTRY","title":"USD/₺"},{"proName":"OANDA:XAUUSD","title":"Altın USD/oz"},{"proName":"OANDA:XAUUSD/OANDA:XAGUSD","title":"GSR"}],"isTransparent":true,"showSymbolLogo":true,"colorTheme":"dark","locale":"tr"}
+      </script>
+    </div>
+  </div>
+
+  <!-- ALARM BANNERS -->
+  <div id="alarmBanners" class="sect"></div>
+
+  <!-- LIVE PRICE CARDS -->
+  <div class="pgrid sect">
+    <div class="pc" id="c-tlgr"><div class="pc-lbl">Gümüş TL/gram</div><div class="pc-val" id="p-tlgr">—</div><div class="pc-sub">XAGTRYG · anlık</div></div>
+    <div class="pc"><div class="pc-lbl">Gümüş USD/oz</div><div class="pc-val" id="p-usdoz">—</div><div class="pc-sub">OANDA:XAGUSD</div></div>
+    <div class="pc" id="c-gsr"><div class="pc-lbl">GSR Altın/Gümüş</div><div class="pc-val" id="p-gsr">—</div><div class="pc-sub">XAUUSD ÷ XAGUSD</div></div>
+    <div class="pc"><div class="pc-lbl">USD/TRY</div><div class="pc-val" id="p-try">—</div><div class="pc-sub">kur</div></div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero sect">
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">Portföy Durumu</div>
+    <div class="hero-grams" id="heroGram">0.00 gr</div>
+    <div class="hero-sub">Toplam birikim miktarı</div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-lbl">Ort. Maliyet</div><div class="hstat-val" id="heroAvg">₺0.00</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">TL/gram</div></div>
+      <div class="hstat"><div class="hstat-lbl">Kâr / Zarar</div><div class="hstat-val" id="heroPnl">₺0.00</div></div>
+    </div>
+  </div>
+
+  <!-- GOAL -->
+  <div class="goal sect">
+    <div class="goal-row">
+      <div class="goal-lbl">🎯 Hedef: 10.000 Gram</div>
+      <div class="goal-val" id="goalText">0 / 10.000 gr</div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="goal-meta">
+      <span id="goalPct">%0.00 tamamlandı</span>
+      <span id="goalRem">Kalan: 10.000 gr</span>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="sgrid sect">
+    <div class="scard"><div class="scard-lbl">Toplam Maliyet</div><div class="scard-val" id="sTotalCost">₺0</div></div>
+    <div class="scard"><div class="scard-lbl">Güncel Değer</div><div class="scard-val" id="sCurrentVal">₺0</div></div>
+    <div class="scard"><div class="scard-lbl">Kâr / Zarar ₺</div><div class="scard-val" id="sPnl">₺0</div></div>
+    <div class="scard"><div class="scard-lbl">Kâr / Zarar %</div><div class="scard-val" id="sPnlPct">%0</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" onclick="sw('alimlar')">Alımlar</button>
+    <button class="tab" onclick="sw('ekle')">+ Ekle</button>
+    <button class="tab" onclick="sw('alarmlar')">Alarmlar</button>
+  </div>
+
+  <!-- TAB: ALIMLAR -->
+  <div class="tsec on" id="t-alimlar">
+    <div class="tcard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap;">
+        <div style="font-size:13px;color:var(--muted);" id="buyCount">0 işlem</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-out" onclick="exportData()">JSON Export</button>
+          <label class="btn-out" style="cursor:pointer;">
+            JSON Import
+            <input type="file" accept=".json" onchange="importData(event)" style="display:none;"/>
+          </label>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Tarih</th><th>Gram</th><th>Toplam ₺</th><th>₺/gr</th><th>Not</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+        <span style="color:var(--muted);">TOPLAM</span>
+        <span id="tableSummary" style="color:var(--text);">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: EKLE -->
+  <div class="tsec" id="t-ekle">
+    <div class="form-card">
+      <div style="font-size:15px;font-weight:500;margin-bottom:4px;">Yeni Alım Ekle</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">Portföye gümüş alımı kaydet</div>
+      <div class="form-grid">
+        <div class="fg"><label class="flbl">Tarih</label><input type="date" id="fDate"/></div>
+        <div class="fg"><label class="flbl">Gram</label><input type="number" id="fGram" step="0.01" placeholder="15.47"/></div>
+        <div class="fg"><label class="flbl">Toplam ₺</label><input type="number" id="fTL" step="0.01" placeholder="1994.81"/></div>
+        <div class="fg"><label class="flbl">Not</label><input type="text" id="fNote" placeholder="Kapalıçarşı..."/></div>
+      </div>
+      <div class="preview" id="fPreview"></div>
+      <button class="btn-primary" onclick="addP()">Alım Kaydet</button>
+    </div>
+  </div>
+
+  <!-- TAB: ALARMLAR -->
+  <div class="tsec" id="t-alarmlar">
+    <div class="alarm-card">
+      <div class="alarm-title">GSR Alarmı — Altın / Gümüş Rasyosu</div>
+      <div class="alarm-desc">GSR tarihsel ort. ~60–70. Yüksek GSR gümüşün ucuz kaldığını gösterir. GSR belirlediğin limitin <strong style="color:var(--text);">altına düşünce</strong> uyarı verir.</div>
+      <label class="tog-row"><input type="checkbox" id="gsrOn" onchange="saveAl()"/> Alarm aktif</label>
+      <div class="fg" style="max-width:180px;"><label class="flbl">GSR alarm limiti</label><input type="number" id="gsrLim" step="1" oninput="saveAl()"/></div>
+      <div class="alarm-status" id="gsrStat"></div>
+    </div>
+    <div class="alarm-card">
+      <div class="alarm-title">Fiyat Alarmı — TL / gram</div>
+      <div class="alarm-desc">Gümüş TL/gram fiyatı belirlediğin limitin <strong style="color:var(--text);">altına düşünce</strong> uyarı verir. Ortalama maliyetinin altında alım fırsatı için kullan.</div>
+      <label class="tog-row"><input type="checkbox" id="prOn" onchange="saveAl()"/> Alarm aktif</label>
+      <div class="fg" style="max-width:180px;"><label class="flbl">Fiyat alarm limiti (₺/gr)</label><input type="number" id="prLim" step="0.5" oninput="saveAl()"/></div>
+      <div class="alarm-status" id="prStat"></div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+// ─── CONSTANTS ───────────────────────────────────
+const TROY = 31.1035;
+const GOAL = 10000;
+const INI  = [{id:'init-1',date:'2026-05-14',grams:15.47,total:1994.81,note:'İlk alım'}];
+
+// ─── STATE ───────────────────────────────────────
+let ps  = JSON.parse(localStorage.getItem('ss_ps') || JSON.stringify(INI));
+let al  = JSON.parse(localStorage.getItem('ss_al') || JSON.stringify({gsrOn:true,gsrLim:80,prOn:true,prLim:130}));
+let px  = {ag:null,au:null,usdtry:null};
+
+// ─── HELPERS ─────────────────────────────────────
+const fN  = (n,d=2) => n!=null ? n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
+const fTL = n => n!=null ? '₺'+fN(n) : '—';
+const $   = id => document.getElementById(id);
+
+// ─── TABS ─────────────────────────────────────────
+function sw(name) {
+  ['alimlar','ekle','alarmlar'].forEach((n,i) => {
+    document.querySelectorAll('.tab')[i].classList.toggle('on', n===name);
+    $('t-'+n).classList.toggle('on', n===name);
+  });
+}
+
+// ─── PRICE FETCH ─────────────────────────────────
+async function doFetch() {
+  setStatus('spin','Fiyatlar çekiliyor...');
+  try {
+    const [mRes, fRes] = await Promise.all([
+      fetch('https://api.metals.live/v1/spot'),
+      fetch('https://open.er-api.com/v6/latest/USD')
+    ]);
+    const metals = await mRes.json();
+    const fx     = await fRes.json();
+
+    if (Array.isArray(metals)) {
+      metals.forEach(item => {
+        if (item.silver != null) px.ag = item.silver;
+        if (item.gold   != null) px.au = item.gold;
+      });
+    } else {
+      px.ag = metals.silver;
+      px.au = metals.gold;
+    }
+    px.usdtry = fx.rates?.TRY ?? null;
+
+    if (!px.ag || !px.usdtry) throw new Error('Eksik veri');
+
+    const now = new Date();
+    setStatus('live', now.toLocaleTimeString('tr-TR') + ' · 60sn otomatik');
+    localStorage.setItem('ss_px_cache', JSON.stringify({...px, ts: Date.now()}));
+  } catch(e) {
+    // Try cache
+    try {
+      const c = JSON.parse(localStorage.getItem('ss_px_cache') || '{}');
+      if (c.ag && c.usdtry) {
+        px.ag = c.ag; px.au = c.au; px.usdtry = c.usdtry;
+        const ago = Math.round((Date.now()-c.ts)/60000);
+        setStatus('err', `API hatası — önbellekten (${ago}dk önce)`);
+      } else {
+        setStatus('err', 'Fiyat alınamadı');
+      }
+    } catch { setStatus('err', 'Fiyat alınamadı'); }
+  }
+  updPx();
+  updPort();
+  chkAl();
+}
+
+function setStatus(state, msg) {
+  const dot = $('statusDot'), txt = $('statusText');
+  dot.className = 'dot ' + state;
+  txt.textContent = msg;
+}
+
+// ─── UPDATE PRICE CARDS ───────────────────────────
+function updPx() {
+  const tlgr = px.ag && px.usdtry ? (px.ag/TROY)*px.usdtry : null;
+  const gsr  = px.au && px.ag ? px.au/px.ag : null;
+
+  $('p-tlgr').textContent  = tlgr ? fTL(tlgr)    : '—';
+  $('p-usdoz').textContent = px.ag ? '$'+fN(px.ag) : '—';
+  $('p-gsr').textContent   = gsr  ? fN(gsr,1)      : '—';
+  $('p-try').textContent   = px.usdtry ? fN(px.usdtry,4) : '—';
+
+  $('c-gsr').classList.toggle('highlight', !!(gsr  && al.gsrOn && gsr  < al.gsrLim));
+  $('c-tlgr').classList.toggle('highlight', !!(tlgr && al.prOn  && tlgr < al.prLim));
+}
+
+// ─── UPDATE PORTFOLIO ─────────────────────────────
+function updPort() {
+  const tg   = ps.reduce((s,p)=>s+p.grams, 0);
+  const tc   = ps.reduce((s,p)=>s+p.total, 0);
+  const avg  = tg > 0 ? tc/tg : 0;
+  const tlgr = px.ag && px.usdtry ? (px.ag/TROY)*px.usdtry : null;
+  const cv   = tlgr ? tg*tlgr : null;
+  const pnl  = cv != null ? cv-tc : null;
+  const pct  = pnl != null && tc > 0 ? (pnl/tc)*100 : null;
+  const prog = Math.min((tg/GOAL)*100, 100);
+
+  $('heroGram').textContent = fN(tg)+' gr';
+  $('heroAvg').textContent  = fTL(avg);
+  $('heroPnl').textContent  = pnl!=null ? (pnl>=0?'+':'')+fTL(pnl) : '—';
+  $('heroPnl').className    = 'hstat-val' + (pnl==null?'':pnl>=0?' green':' red');
+
+  $('sTotalCost').textContent  = fTL(tc);
+  $('sCurrentVal').textContent = cv!=null ? fTL(cv) : '—';
+
+  const pnlEl = $('sPnl'), pctEl = $('sPnlPct');
+  if (pnl!=null) {
+    pnlEl.textContent = (pnl>=0?'+':'')+fTL(pnl);
+    pnlEl.className   = 'scard-val '+(pnl>=0?'green':'red');
+    pctEl.textContent = (pct>=0?'+':'')+fN(pct)+'%';
+    pctEl.className   = 'scard-val '+(pct>=0?'green':'red');
+  } else {
+    pnlEl.textContent = '—'; pnlEl.className = 'scard-val';
+    pctEl.textContent = '—'; pctEl.className = 'scard-val';
+  }
+
+  $('progFill').style.width  = prog+'%';
+  $('goalText').textContent  = fN(tg)+' / '+fN(GOAL)+' gr';
+  $('goalPct').textContent   = '%'+fN(prog)+' tamamlandı';
+  $('goalRem').textContent   = 'Kalan: '+fN(GOAL-tg)+' gr';
+}
+
+// ─── CHECK ALARMS ─────────────────────────────────
+function chkAl() {
+  const tlgr = px.ag && px.usdtry ? (px.ag/TROY)*px.usdtry : null;
+  const gsr  = px.au && px.ag ? px.au/px.ag : null;
+
+  const banners = $('alarmBanners');
+  banners.innerHTML = '';
+
+  if (gsr  && al.gsrOn && gsr  < al.gsrLim)
+    banners.innerHTML += `<div class="alarm-bar">⚡ GSR <strong>${fN(gsr,1)}</strong> — Limit altında (${al.gsrLim})! Gümüş alım fırsatı olabilir.</div>`;
+  if (tlgr && al.prOn  && tlgr < al.prLim)
+    banners.innerHTML += `<div class="alarm-bar">⚡ Gümüş <strong>${fTL(tlgr)}/gr</strong> — Fiyat limitin altında (${fTL(al.prLim)})! Alım fırsatı.</div>`;
+
+  // alarm tab status
+  if (gsr) {
+    const el=$('gsrStat'), act=gsr<al.gsrLim;
+    el.textContent  = 'Güncel GSR: '+fN(gsr,1)+' — '+(act?'⚡ ALARM AKTİF!':'Limit üstünde');
+    el.className    = 'alarm-status '+(act?'status-warn':'status-ok');
+  }
+  if (tlgr) {
+    const el=$('prStat'), act=tlgr<al.prLim;
+    el.textContent  = 'Güncel: '+fTL(tlgr)+'/gr — '+(act?'⚡ ALARM AKTİF!':'Limit üstünde');
+    el.className    = 'alarm-status '+(act?'status-warn':'status-ok');
+  }
+
+  // Browser notification if alarms triggered
+  if (banners.innerHTML && Notification.permission === 'granted') {
+    new Notification('SilverStack ⚡', {body: 'Alarm tetiklendi! Uygulamayı aç.', icon:'icon.svg'});
+  }
+}
+
+// ─── STORAGE ──────────────────────────────────────
+function savePs() { localStorage.setItem('ss_ps', JSON.stringify(ps)); }
+function saveAl() {
+  al.gsrOn  = $('gsrOn').checked;
+  al.gsrLim = parseFloat($('gsrLim').value) || 80;
+  al.prOn   = $('prOn').checked;
+  al.prLim  = parseFloat($('prLim').value) || 130;
+  localStorage.setItem('ss_al', JSON.stringify(al));
+  updPx(); chkAl();
+}
+function applyAl() {
+  $('gsrOn').checked = al.gsrOn;
+  $('gsrLim').value  = al.gsrLim;
+  $('prOn').checked  = al.prOn;
+  $('prLim').value   = al.prLim;
+}
+
+// ─── RENDER TABLE ─────────────────────────────────
+function renderT() {
+  const sorted = [...ps].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  $('tbody').innerHTML = sorted.map(p => `
+    <tr>
+      <td class="td-muted">${p.date}</td>
+      <td>${fN(p.grams)} gr</td>
+      <td>${fTL(p.total)}</td>
+      <td class="td-muted">${fTL(p.total/p.grams)}</td>
+      <td class="td-muted" style="font-size:11px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.note||'—'}</td>
+      <td><button class="btn-sm" onclick="delP('${p.id}')">Sil</button></td>
+    </tr>`).join('');
+
+  const tg = ps.reduce((s,p)=>s+p.grams,0);
+  const tc = ps.reduce((s,p)=>s+p.total,0);
+  $('buyCount').textContent   = ps.length+' işlem';
+  $('tableSummary').textContent = fN(tg)+' gr · '+fTL(tc)+' · Ort: '+fTL(tg>0?tc/tg:0)+'/gr';
+}
+
+// ─── PURCHASE CRUD ────────────────────────────────
+function addP() {
+  const d=$('fDate').value, g=parseFloat($('fGram').value), t=parseFloat($('fTL').value), n=$('fNote').value;
+  if (!d||!g||!t) { alert('Tarih, gram ve tutar zorunlu'); return; }
+  ps.push({id:Date.now().toString(), date:d, grams:g, total:t, note:n});
+  savePs(); renderT(); updPort();
+  $('fGram').value=''; $('fTL').value=''; $('fNote').value=''; $('fPreview').textContent='';
+  sw('alimlar');
+}
+function delP(id) {
+  if (!confirm('Bu alımı silmek istediğinden emin misin?')) return;
+  ps = ps.filter(p=>p.id!==id);
+  savePs(); renderT(); updPort();
+}
+
+// ─── IMPORT / EXPORT ──────────────────────────────
+function exportData() {
+  const blob = new Blob([JSON.stringify(ps,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'silverstack-backup-'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+}
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error('Geçersiz format');
+      if (!confirm(`${data.length} alım içe aktarılacak. Mevcut verilerle birleştirilecek. Devam?`)) return;
+      const ids = new Set(ps.map(p=>p.id));
+      data.forEach(p => { if (!ids.has(p.id)) ps.push(p); });
+      savePs(); renderT(); updPort();
+      alert('İçe aktarma tamamlandı.');
+    } catch { alert('JSON dosyası geçersiz.'); }
+  };
+  r.readAsText(file);
+}
+
+// ─── PREVIEW ──────────────────────────────────────
+['fGram','fTL'].forEach(id => $( id).addEventListener('input', () => {
+  const g=parseFloat($('fGram').value), t=parseFloat($('fTL').value);
+  $('fPreview').textContent = g&&t ? '→ '+fTL(t/g)+'/gr' : '';
+}));
+
+// ─── NOTIFICATIONS ────────────────────────────────
+if ('Notification' in window && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+
+// ─── INIT ─────────────────────────────────────────
+$('fDate').value = new Date().toISOString().split('T')[0];
+applyAl();
+renderT();
+updPort();
+doFetch();
+setInterval(doFetch, 60000);
+</script>
+
+</body>
+</html>
